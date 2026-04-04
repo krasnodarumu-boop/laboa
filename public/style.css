@@ -1,0 +1,280 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: #f5f7fb;
+    margin: 0;
+    padding: 24px 20px;
+    color: #1a2c3e;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 28px;
+    margin-bottom: 24px;
+    transition: box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+    font-size: 1.8rem;
+    margin: 0 0 8px 0;
+    color: #0a4b7a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sub {
+    color: #5e6f8d;
+    margin-bottom: 28px;
+    padding-left: 12px;
+    border-left: 4px solid #0a4b7a;
+}
+
+.search-area {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.input-group {
+    flex: 3;
+    min-width: 280px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+    color: #2c3e50;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    font-family: 'Courier New', monospace;
+    transition: all 0.2s;
+    background: #ffffff;
+}
+
+input:focus {
+    outline: none;
+    border-color: #0a4b7a;
+    box-shadow: 0 0 0 3px rgba(10, 75, 122, 0.1);
+}
+
+button {
+    background: #0a4b7a;
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button:hover {
+    background: #063456;
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.status {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    border-left: 4px solid;
+}
+
+.status.loading {
+    background: #f1f5f9;
+    border-left-color: #3b82f6;
+    color: #1e40af;
+}
+
+.status.success {
+    background: #e6f7e6;
+    border-left-color: #22c55e;
+    color: #166534;
+}
+
+.status.error {
+    background: #fee2e2;
+    border-left-color: #dc2626;
+    color: #991b1b;
+}
+
+.status.warning {
+    background: #fef3c7;
+    border-left-color: #f59e0b;
+    color: #92400e;
+}
+
+.lab-header {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.lab-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0c4a6e;
+}
+
+.lab-number {
+    font-family: monospace;
+    background: #e2e8f0;
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    margin-top: 10px;
+}
+
+.stats-badge {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #2c5f8a;
+}
+
+.indicators-section {
+    border: 1px solid #e9eef3;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.section-title {
+    background: #fef9e6;
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    border-bottom: 1px solid #e9eef3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.badge {
+    background: #0a4b7a20;
+    color: #0a4b7a;
+    border-radius: 40px;
+    padding: 4px 12px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+th {
+    text-align: left;
+    padding: 14px 18px;
+    background: #fafcff;
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #eff3f8;
+    vertical-align: top;
+}
+
+tr:hover td {
+    background: #fefce8;
+}
+
+.indicator-cell {
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
+    color: #075985;
+    font-size: 0.8rem;
+    max-width: 450px;
+}
+
+.address {
+    font-size: 0.75rem;
+    color: #556b82;
+    max-width: 300px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 48px 24px;
+    color: #64748b;
+    background: #fef9e3;
+    border-radius: 20px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+}
+
+footer a {
+    color: #0a4b7a;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px;
+    }
+    
+    .card {
+        padding: 20px;
+    }
+    
+    th, td {
+        padding: 10px 12px;
+    }
+    
+    .indicator-cell {
+        font-size: 0.7rem;
+    }
+    
+    .lab-name {
+        font-size: 1.1rem;
+    }
+}

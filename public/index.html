@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка областей аккредитации по ТР ТС 015/2011</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1600px; margin: 0 auto; }
+        
+        .header {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e5a3b, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .sub { color: #4a627a; font-size: 14px; font-weight: 500; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover { transform: translateY(-2px); }
+        
+        .card h3 { font-size: 18px; margin-bottom: 16px; color: #1e3a2f; display: flex; align-items: center; gap: 8px; }
+        
+        .add-form { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        
+        .add-form input, .add-form select {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 14px;
+            border: 1px solid #cad5e0;
+            border-radius: 1.2rem;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .add-form input:focus, .add-form select:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 3px rgba(43,122,75,0.2);
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 1.2rem;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+        
+        .file-upload-area:hover { border-color: #2b7a4b; background: #f1f5f9; transform: scale(0.98); }
+        
+        .lab-item {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.2rem;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .lab-item:hover { border-color: #2b7a4b; background: #f1f5f9; }
+        
+        .lab-header { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+        
+        .lab-checkbox { margin-top: 2px; width: 20px; height: 20px; cursor: pointer; accent-color: #2b7a4b; }
+        
+        .lab-content { flex: 1; }
+        
+        .lab-number { font-weight: 700; font-size: 14px; color: #2b7a4b; font-family: monospace; }
+        .lab-name { font-size: 13px; color: #4a5568; margin-top: 6px; }
+        
+        .lab-pdfs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        
+        .pdf-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .badge-main { background: #dbeafe; color: #1e40af; }
+        .badge-confirmed { background: #dcfce7; color: #166534; }
+        .badge-extended { background: #fed7aa; color: #9a3412; }
+        
+        .lab-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+        
+        .lab-item.selected { border-color: #2b7a4b; background: linear-gradient(135deg, #f8fafc 0%, #e8f5e9 100%); box-shadow: 0 4px 12px rgba(43,122,75,0.2); }
+        
+        .lab-item.selected-for-compare { border-color: #22c55e; background: linear-gradient(135deg, #f8fafc 0%, #dcfce7 100%); }
+        
+        .progress { height: 6px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #2b7a4b, #4caf50); transition: width 0.3s; border-radius: 10px; }
+        .progress-bar.standards { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        
+        .indicator-list, .standards-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .indicator-tag, .standard-tag {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .indicator-tag { background: #f1f5f9; color: #334155; cursor: pointer; }
+        .indicator-tag:hover { transform: scale(1.02); }
+        .indicator-tag.missing { background: #fee2e2; color: #991b1b; }
+        .indicator-tag.found { background: #dcfce7; color: #166534; }
+        .indicator-tag.inactive { opacity: 0.5; text-decoration: line-through; }
+        
+        .standard-tag { background: #f1f5f9; color: #334155; font-family: monospace; font-size: 11px; }
+        .standard-tag.found { background: #dcfce7; color: #166534; }
+        .standard-tag.missing { background: #fee2e2; color: #991b1b; }
+        
+        .tabs { display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 16px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; background: transparent; border: none; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 600; cursor: pointer; color: #64748b; transition: all 0.2s; }
+        .tab-btn:hover { background: #f1f5f9; color: #2b7a4b; }
+        .tab-btn.active { background: #2b7a4b; color: white; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button.small { padding: 5px 10px; font-size: 11px; }
+        button.danger { background: #ef4444; color: white; }
+        button.danger:hover { background: #dc2626; }
+        button.success { background: #22c55e; color: white; }
+        button.success:hover { background: #16a34a; }
+        button.warning { background: #f59e0b; color: white; }
+        button.primary { background: linear-gradient(135deg, #2b7a4b, #4caf50); color: white; }
+        button.secondary { background: #64748b; color: white; }
+        
+        button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        
+        .reprocess-all-btn {
+            background: rgba(43, 122, 75, 0.15);
+            border: 1px solid #2b7a4b;
+            padding: 8px 16px;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2b7a4b;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .reprocess-all-btn:hover { background: #2b7a4b; color: white; transform: translateY(-2px); }
+        
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2b7a4b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .result-section { background: #f8fafc; border-radius: 1.2rem; padding: 20px; margin-top: 16px; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+        .comparison-table th, .comparison-table td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; }
+        .comparison-table th { background: #f1f5f9; font-weight: 600; position: sticky; top: 0; }
+        .comparison-table tr:hover { background: #fef3c7; }
+        
+        .found-badge { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 11px; display: inline-block; }
+        .missing-badge { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 12px; font-size: 11px; display: inline-block; }
+        
+        .found-item {
+            background: #dcfce7;
+            padding: 10px;
+            border-radius: 12px;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+        .context-text { font-family: monospace; font-size: 11px; color: #4a5568; margin-top: 6px; padding-left: 12px; border-left: 3px solid #22c55e; word-break: break-all; white-space: pre-wrap; }
+        
+        .preview-text { font-family: monospace; font-size: 11px; background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 12px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; }
+        
+        .loading { text-align: center; padding: 40px; color: #94a3b8; }
+        
+        .selection-bar {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .selection-count { font-size: 13px; color: #2b7a4b; font-weight: 500; }
+        
+        .stats-grid { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+        .stat-card { background: white; border-radius: 12px; padding: 12px 16px; flex: 1; min-width: 120px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-number { font-size: 24px; font-weight: 700; color: #2b7a4b; }
+        .stat-label { font-size: 11px; color: #64748b; }
+        
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .comparison-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+        }
+        
+        .comparison-stats span {
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .table-wrapper {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        
+        .filter-input {
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: #2b7a4b;
+        }
+        
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } body { padding: 12px; } }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #2b7a4b; border-radius: 10px; }
+        
+        .compare-mode-badge {
+            background: #22c55e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .export-btn {
+            background: #1e40af;
+            color: white;
+        }
+        
+        .export-btn:hover {
+            background: #1e3a8a;
+        }
+        
+        .stat-summary {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-summary-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        
+        .stat-summary-label {
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .stat-summary-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2b7a4b;
+        }
+        
+        .search-highlight {
+            background: #fef3c7;
+            border-radius: 4px;
+            padding: 0 2px;
+        }
+        
+        .standards-stats {
+            background: #e0f2fe;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .standards-stats span {
+            font-weight: 600;
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Проверка областей аккредитации по ТР ТС 015/2011</h1>
+            <div class="sub">Загрузите PDF из Росаккредитации — автоматический поиск показателей, ГОСТов и методик</div>
+        </div>
+        
+        <div class="grid-2">
+            <div>
+                <div class="card">
+                    <h3>📄 Добавить PDF</h3>
+                    <div class="add-form">
+                        <input type="text" id="accredNumber" placeholder="Номер (RA.RU.21ПИ24)" style="font-family:monospace;">
+                        <input type="text" id="labFullName" placeholder="Название лаборатории">
+                        <select id="pdfType">
+                            <option value="main">Основная область</option>
+                            <option value="confirmed">Подтверждаемая область</option>
+                            <option value="extended">Расширяемая область</option>
+                        </select>
+                    </div>
+                    <div class="file-upload-area" onclick="document.getElementById('pdfFile').click()">
+                        📂 Нажмите или перетащите PDF-файл
+                        <input type="file" id="pdfFile" accept=".pdf" style="display:none;">
+                    </div>
+                    <div id="uploadStatus" style="margin-top: 16px;"></div>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                        <h3>🏢 Лаборатории</h3>
+                        <button id="reprocessAllBtn" class="reprocess-all-btn">🔄 Перепроверить все PDF</button>
+                    </div>
+                    <div id="selectionBar" class="selection-bar" style="display: none;">
+                        <span class="selection-count" id="selectionCount">Выбрано для сравнения: 0</span>
+                        <div>
+                            <button id="compareSelectedBtn" class="small success">📊 Сравнить выбранные</button>
+                            <button id="clearSelectionBtn" class="small secondary">✖ Очистить</button>
+                        </div>
+                    </div>
+                    <div id="labsList" class="loading">⏳ Загрузка...</div>
+                </div>
+                
+                <div class="card">
+                    <h3>⚙️ Показатели ТР ТС 015/2011</h3>
+                    <div id="indicatorsList"></div>
+                    <div style="margin-top: 16px;">
+                        <input type="text" id="newIndicator" placeholder="Новый показатель" style="width:100%; padding:10px; border:2px solid #e2e8f0; border-radius:12px; margin-bottom:8px;">
+                        <button id="addIndicatorBtn" class="primary" style="width:100%;">➕ Добавить свой показатель</button>
+                    </div>
+                    <div id="customIndicatorsList" style="margin-top: 16px;"></div>
+                    <button id="resetIndicatorsBtn" class="secondary" style="margin-top: 16px; width:100%;">↺ Сбросить к настройкам по умолчанию</button>
+                </div>
+            </div>
+            
+            <div>
+                <div class="card">
+                    <h3>📊 Результаты проверки</h3>
+                    <div id="selectedLabInfo" style="color:#64748b;">Выберите лабораторию для просмотра (кликните по ней)</div>
+                    <div id="checkResult"></div>
+					<div class="standards-stats" id="standardsStats" style="display: none;">
+    <span>📚 Метод извлечения: <span id="extractionMethod">-</span></span>
+    <span>🔍 Найдено ГОСТов: <span id="foundStandardsCount">0</span>/<span id="totalStandardsCount">0</span></span>
+</div>
+                </div>
+                
+                <div class="card">
+                    <h3>📖 Памятка по обязательным показателям</h3>
+                    <div id="mandatoryInfo"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script>
+        let labs = [];
+        let indicators = { tr15: [], custom: [] };
+        let selectedLab = null;
+        let selectedLabIndex = -1;
+        let selectedForCompare = new Set();
+        let allStandardsList = [];
+        
+        const mandatoryGuide = {
+            "дезоксиниваленол": "⚠️ ОБЯЗАТЕЛЕН для пшеницы и ячменя!",
+            "зеараленон": "⚠️ ОБЯЗАТЕЛЕН для пшеницы, ячменя, кукурузы!",
+            "охратоксин А": "⚠️ ОБЯЗАТЕЛЕН для пшеницы, ячменя, ржи, овса, риса!",
+            "афлатоксин В1": "⚠️ ОБЯЗАТЕЛЕН для кукурузы, арахиса, орехов!",
+            "Т-2 токсин": "⚠️ ОБЯЗАТЕЛЕН для зерновых культур!",
+            "свинец": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!",
+            "мышьяк": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!",
+            "кадмий": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!",
+            "ртуть": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!",
+            "бенз(а)пирен": "⚠️ ОБЯЗАТЕЛЕН для зерна, копченых продуктов!",
+            "цезий-137": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!",
+            "стронций-90": "⚠️ ОБЯЗАТЕЛЕН для всех видов продукции!"
+        };
+        
+        async function loadStandardsList() {
+            try {
+                const response = await fetch('/api/standards');
+                const data = await response.json();
+                allStandardsList = data.list || [];
+                console.log(`📚 Загружено ${allStandardsList.length} стандартов для анализа`);
+            } catch (err) {
+                console.error('Ошибка загрузки стандартов:', err);
+            }
+        }
+        
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = isError ? '#dc2626' : '#2b7a4b';
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function renderMandatoryInfo() {
+            const container = document.getElementById('mandatoryInfo');
+            let html = '<div style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;">';
+            for (const [indicator, note] of Object.entries(mandatoryGuide)) {
+                html += `<div><span class="indicator-tag" style="background:#fed7aa;">${escapeHtml(indicator)}</span> <span style="font-size:12px; color:#64748b;">${escapeHtml(note)}</span></div>`;
+            }
+            html += '</div><div style="font-size:12px; margin-top:16px; padding:12px; background:#f1f5f9; border-radius:12px;">💡 Отметьте лаборатории галочками и нажмите "Сравнить выбранные"</div>';
+            container.innerHTML = html;
+        }
+        
+        function updateSelectionBar() {
+            const bar = document.getElementById('selectionBar');
+            const count = selectedForCompare.size;
+            if (count > 0) {
+                bar.style.display = 'flex';
+                document.getElementById('selectionCount').textContent = `Выбрано для сравнения: ${count}`;
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+        
+        function toggleLabSelection(idx, event) {
+            event.stopPropagation();
+            if (selectedForCompare.has(idx)) selectedForCompare.delete(idx);
+            else selectedForCompare.add(idx);
+            
+            const labItem = document.querySelector(`.lab-item[data-idx="${idx}"]`);
+            if (labItem) {
+                if (selectedForCompare.has(idx)) labItem.classList.add('selected-for-compare');
+                else labItem.classList.remove('selected-for-compare');
+            }
+            updateSelectionBar();
+        }
+        
+        function exportComparisonToCSV(selectedLabsData, sortedItems, type) {
+            let csvContent = "";
+            if (type === 'indicators') {
+                csvContent = "Показатель," + selectedLabsData.map(lab => lab.accredNumber).join(",") + "\n";
+                for (const item of sortedItems) {
+                    let row = `"${item}"`;
+                    for (const lab of selectedLabsData) {
+                        let isFound = false;
+                        for (const pdf of lab.pdfs) if (pdf.foundIndicators?.includes(item)) isFound = true;
+                        row += `,${isFound ? "Да" : "Нет"}`;
+                    }
+                    csvContent += row + "\n";
+                }
+            } else {
+                csvContent = "ГОСТ/Методика," + selectedLabsData.map(lab => lab.accredNumber).join(",") + "\n";
+                for (const item of sortedItems) {
+                    let row = `"${item}"`;
+                    for (const lab of selectedLabsData) {
+                        let isFound = false;
+                        for (const pdf of lab.pdfs) if (pdf.foundStandards?.includes(item)) isFound = true;
+                        row += `,${isFound ? "Да" : "Нет"}`;
+                    }
+                    csvContent += row + "\n";
+                }
+            }
+            
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute("download", `comparison_${type}_${new Date().toISOString().slice(0,19)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`Экспорт ${type === 'indicators' ? 'показателей' : 'методик'} завершен`);
+        }
+        
+        function compareSelectedLabs() {
+            const selectedIndices = Array.from(selectedForCompare);
+            if (selectedIndices.length < 2) {
+                alert('Выберите минимум 2 лаборатории для сравнения');
+                return;
+            }
+            
+            const selectedLabsData = selectedIndices.map(idx => labs[idx]);
+            
+            const allIndicatorsSet = new Set();
+            indicators.tr15.forEach(i => { if (i.active !== false) allIndicatorsSet.add(i.name); });
+            indicators.custom.forEach(i => allIndicatorsSet.add(i));
+            
+            const allStandardsSet = new Set(allStandardsList);
+            
+            const sortedIndicators = Array.from(allIndicatorsSet).sort();
+            const sortedStandards = Array.from(allStandardsSet).sort();
+            
+            let indicatorsFoundTotal = 0;
+            let standardsFoundTotal = 0;
+            
+            for (const indicator of sortedIndicators) {
+                let foundCount = 0;
+                for (const lab of selectedLabsData) {
+                    for (const pdf of lab.pdfs) if (pdf.foundIndicators?.includes(indicator)) foundCount++;
+                }
+                if (foundCount === selectedLabsData.length) indicatorsFoundTotal++;
+            }
+            
+            for (const standard of sortedStandards) {
+                let foundCount = 0;
+                for (const lab of selectedLabsData) {
+                    for (const pdf of lab.pdfs) if (pdf.foundStandards?.includes(standard)) foundCount++;
+                }
+                if (foundCount === selectedLabsData.length) standardsFoundTotal++;
+            }
+            
+            let html = `<div class="result-section">
+                <div class="comparison-header">
+                    <strong>📊 Сравнительный анализ (${selectedLabsData.length} лабораторий)</strong>
+                    <div class="comparison-stats">
+                        <span>✅ Полное совпадение показателей: ${indicatorsFoundTotal}/${sortedIndicators.length}</span>
+                        <span>📚 Полное совпадение методик: ${standardsFoundTotal}/${sortedStandards.length}</span>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="window.activeCompareTab='indicators'; document.getElementById('compare-indicators').classList.add('active'); document.getElementById('compare-standards').classList.remove('active'); this.classList.add('active'); this.parentElement.querySelectorAll('.tab-btn').forEach(b=>{if(b!==this)b.classList.remove('active');});">📊 Показатели (${sortedIndicators.length})</button>
+                    <button class="tab-btn" onclick="window.activeCompareTab='standards'; document.getElementById('compare-indicators').classList.remove('active'); document.getElementById('compare-standards').classList.add('active'); this.classList.add('active'); this.parentElement.querySelectorAll('.tab-btn').forEach(b=>{if(b!==this)b.classList.remove('active');});">📚 ГОСТы и методики (${sortedStandards.length})</button>
+                </div>
+                
+                <div id="compare-indicators" class="tab-content active">
+                    <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input type="text" id="indicatorFilter" placeholder="🔍 Фильтр показателей..." class="filter-input" style="flex:1;" onkeyup="filterComparisonTable('indicators', this.value)">
+                        <button onclick="exportComparisonToCSV(selectedLabsDataForExport, sortedIndicatorsForExport, 'indicators')" class="small export-btn">📎 Экспорт CSV</button>
+                    </div>
+                    <div class="table-wrapper" id="indicators-table-wrapper">
+                        <table class="comparison-table" id="indicators-comparison-table"><thead><tr><th>Показатель</th>${selectedLabsData.map(lab => `<th>${escapeHtml(lab.accredNumber)}<br><small>${escapeHtml((lab.fullName || '').substring(0, 20))}</small></th>`).join('')}</tr></thead><tbody id="indicators-table-body">`;
+            
+            for (const indicator of sortedIndicators) {
+                let allFound = true;
+                const labStatuses = [];
+                for (const lab of selectedLabsData) {
+                    let isFound = false;
+                    for (const pdf of lab.pdfs) if (pdf.foundIndicators?.includes(indicator)) isFound = true;
+                    if (!isFound) allFound = false;
+                    labStatuses.push(isFound);
+                }
+                const rowClass = allFound ? 'style="background:#dcfce7;"' : '';
+                html += `<tr ${rowClass} data-name="${indicator.toLowerCase()}"><td style="font-size:12px;">${escapeHtml(indicator)} ${mandatoryGuide[indicator] || ''}</td>`;
+                for (const isFound of labStatuses) {
+                    html += `<td style="text-align:center;">${isFound ? '<span class="found-badge">✅</span>' : '<span class="missing-badge">❌</span>'}</td>`;
+                }
+                html += `</tr>`;
+            }
+            
+            html += `</tbody></table></div></div>
+                
+                <div id="compare-standards" class="tab-content">
+                    <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input type="text" id="standardFilter" placeholder="🔍 Фильтр ГОСТов и методик..." class="filter-input" style="flex:1;" onkeyup="filterComparisonTable('standards', this.value)">
+                        <button onclick="exportComparisonToCSV(selectedLabsDataForExport, sortedStandardsForExport, 'standards')" class="small export-btn">📎 Экспорт CSV</button>
+                    </div>
+                    <div class="table-wrapper" id="standards-table-wrapper">
+                        <table class="comparison-table" id="standards-comparison-table"><thead><tr><th>ГОСТ / Методика</th>${selectedLabsData.map(lab => `<th>${escapeHtml(lab.accredNumber)}<br><small>${escapeHtml((lab.fullName || '').substring(0, 20))}</small></th>`).join('')}</tr></thead><tbody id="standards-table-body">`;
+            
+            for (const standard of sortedStandards) {
+                let allFound = true;
+                const labStatuses = [];
+                for (const lab of selectedLabsData) {
+                    let isFound = false;
+                    for (const pdf of lab.pdfs) if (pdf.foundStandards?.includes(standard)) isFound = true;
+                    if (!isFound) allFound = false;
+                    labStatuses.push(isFound);
+                }
+                const rowClass = allFound ? 'style="background:#dcfce7;"' : '';
+                html += `<tr ${rowClass} data-name="${standard.toLowerCase()}"><td style="font-family:monospace; font-size:11px;">${escapeHtml(standard)}</td>`;
+                for (const isFound of labStatuses) {
+                    html += `<td style="text-align:center;">${isFound ? '<span class="found-badge">✅</span>' : '<span class="missing-badge">❌</span>'}</td>`;
+                }
+                html += `</tr>`;
+            }
+            
+            html += `</tbody></table></div></div>
+                <button onclick="clearSelection()" class="small secondary" style="margin-top: 16px;">✖ Очистить выбор</button>
+            </div>`;
+            
+            window.selectedLabsDataForExport = selectedLabsData;
+            window.sortedIndicatorsForExport = sortedIndicators;
+            window.sortedStandardsForExport = sortedStandards;
+            
+            document.getElementById('selectedLabInfo').innerHTML = html;
+            document.getElementById('checkResult').innerHTML = '';
+        }
+        
+        function filterComparisonTable(type, filterValue) {
+            const filter = filterValue.toLowerCase();
+            let rows;
+            if (type === 'indicators') {
+                rows = document.querySelectorAll('#indicators-table-body tr');
+            } else {
+                rows = document.querySelectorAll('#standards-table-body tr');
+            }
+            
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name') || '';
+                if (filter === '' || name.includes(filter)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        function clearSelection() {
+            selectedForCompare.clear();
+            document.querySelectorAll('.lab-item').forEach(item => item.classList.remove('selected-for-compare'));
+            updateSelectionBar();
+            if (selectedLabIndex !== -1 && labs[selectedLabIndex]) selectLab(selectedLabIndex);
+            else document.getElementById('selectedLabInfo').innerHTML = 'Выберите лабораторию для просмотра (кликните по ней)';
+        }
+        
+        async function reprocessAllLabs() {
+            if (labs.length === 0) { showToast('Нет лабораторий', true); return; }
+            if (!confirm(`Перепроверить все PDF в ${labs.length} лабораториях?`)) return;
+            
+            const statusDiv = document.getElementById('uploadStatus');
+            statusDiv.innerHTML = '<div class="loading">🔄 Массовая перепроверка...</div>';
+            
+            for (let i = 0; i < labs.length; i++) {
+                const lab = labs[i];
+                try {
+                    statusDiv.innerHTML = `<div class="loading">🔄 ${i+1}/${labs.length}: ${escapeHtml(lab.accredNumber)}...</div>`;
+                    await fetch(`/api/labs/${encodeURIComponent(lab.accredNumber)}/reprocess`, { method: 'POST' });
+                    await new Promise(r => setTimeout(r, 300));
+                } catch (err) { console.error(err); }
+            }
+            
+            statusDiv.innerHTML = '<div style="background:#dcfce7; padding:12px; border-radius:12px;">✅ Перепроверка завершена!</div>';
+            await loadLabs();
+            if (selectedLabIndex !== -1 && labs[selectedLabIndex]) selectLab(selectedLabIndex);
+            setTimeout(() => statusDiv.innerHTML = '', 3000);
+        }
+        
+        async function loadLabs() {
+            const container = document.getElementById('labsList');
+            container.innerHTML = '<div class="loading">⏳ Загрузка...</div>';
+            
+            try {
+                const response = await fetch('/api/labs');
+                labs = await response.json();
+                
+                if (labs.length === 0) {
+                    container.innerHTML = '<div class="loading">📭 Нет лабораторий. Добавьте первую.</div>';
+                    return;
+                }
+                
+                container.innerHTML = labs.map((lab, idx) => `
+                    <div class="lab-item ${selectedLabIndex === idx ? 'selected' : ''} ${selectedForCompare.has(idx) ? 'selected-for-compare' : ''}" data-idx="${idx}">
+                        <div class="lab-header" onclick="selectLab(${idx})">
+                            <input type="checkbox" class="lab-checkbox" ${selectedForCompare.has(idx) ? 'checked' : ''} onclick="toggleLabSelection(${idx}, event)">
+                            <div class="lab-content">
+                                <div class="lab-number">🔑 ${escapeHtml(lab.accredNumber)}</div>
+                                <div class="lab-name">🏢 ${escapeHtml(lab.fullName || '—')}</div>
+                                <div class="lab-pdfs">
+                                    ${lab.pdfs.map(pdf => `<span class="pdf-badge badge-${pdf.type}" title="Показатели: ${pdf.foundCount}/${pdf.totalIndicators} | ГОСТы: ${pdf.foundStandardsCount || 0}/${pdf.totalStandards || 0}">
+                                        📄 ${pdf.type === 'main' ? 'Основная' : pdf.type === 'confirmed' ? 'Подтверждаемая' : 'Расширяемая'}
+                                        <span style="background:currentColor; color:white; padding:0px 6px; border-radius:10px; margin-left:6px;">📊${pdf.foundCount}/${pdf.totalIndicators}</span>
+                                        <span style="background:currentColor; color:white; padding:0px 6px; border-radius:10px; margin-left:4px;">📚${pdf.foundStandardsCount || 0}/${pdf.totalStandards || 0}</span>
+                                    </span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lab-actions">
+                            <button class="small" onclick="editLab('${escapeHtml(lab.accredNumber)}', '${escapeHtml(lab.fullName || '')}')">✏️ Редактировать</button>
+                            <button class="small danger" onclick="deleteLab('${escapeHtml(lab.accredNumber)}')">🗑 Удалить</button>
+                            <button class="small warning" onclick="reprocessLab('${escapeHtml(lab.accredNumber)}')">🔄 Перепроверить</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                updateSelectionBar();
+            } catch (err) {
+                container.innerHTML = `<div class="loading">❌ ${err.message}</div>`;
+            }
+        }
+        
+        async function reprocessLab(accredNumber) {
+            if (!confirm(`Перепроверить лабораторию ${accredNumber}?`)) return;
+            const statusDiv = document.getElementById('uploadStatus');
+            statusDiv.innerHTML = '<div class="loading">🔄 Перепроверка...</div>';
+            try {
+                await fetch(`/api/labs/${encodeURIComponent(accredNumber)}/reprocess`, { method: 'POST' });
+                statusDiv.innerHTML = '<div style="background:#dcfce7; padding:12px; border-radius:12px;">✅ Перепроверено!</div>';
+                await loadLabs();
+                const idx = labs.findIndex(l => l.accredNumber === accredNumber);
+                if (idx !== -1) selectLab(idx);
+                setTimeout(() => statusDiv.innerHTML = '', 2000);
+            } catch (err) { statusDiv.innerHTML = `<div style="background:#fee2e2; padding:12px; border-radius:12px;">❌ Ошибка</div>`; }
+        }
+        
+        async function loadIndicators() {
+            try {
+                const response = await fetch('/api/indicators');
+                indicators = await response.json();
+                renderIndicators();
+            } catch (err) { console.error(err); }
+        }
+        
+        function renderIndicators() {
+            const container = document.getElementById('indicatorsList');
+            const customContainer = document.getElementById('customIndicatorsList');
+            
+            let html = '<div class="indicator-list">';
+            indicators.tr15?.forEach(ind => {
+                const isActive = ind.active !== false;
+                html += `<span class="indicator-tag ${isActive ? '' : 'inactive'}" onclick="toggleIndicator('${escapeHtml(ind.name)}')">${escapeHtml(ind.name)} ${isActive ? '✅' : '⭕'}</span>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+            
+            if (indicators.custom?.length > 0) {
+                let customHtml = '<strong style="font-size:13px;">➕ Свои показатели:</strong><div class="indicator-list">';
+                indicators.custom.forEach(ind => {
+                    customHtml += `<span class="indicator-tag" onclick="removeCustomIndicator('${escapeHtml(ind)}')">${escapeHtml(ind)} ✖</span>`;
+                });
+                customHtml += '</div>';
+                customContainer.innerHTML = customHtml;
+            } else {
+                customContainer.innerHTML = '';
+            }
+        }
+        
+        async function toggleIndicator(name) {
+            const indicator = indicators.tr15.find(i => i.name === name);
+            if (indicator) {
+                indicator.active = !indicator.active;
+                await saveIndicators();
+                renderIndicators();
+                if (selectedLab) {
+                    const idx = labs.findIndex(l => l.accredNumber === selectedLab.accredNumber);
+                    if (idx !== -1) selectLab(idx);
+                }
+            }
+        }
+        
+        async function addIndicator() {
+            const input = document.getElementById('newIndicator');
+            const value = input.value.trim();
+            if (!value) return;
+            if ((indicators.custom?.includes(value)) || indicators.tr15.some(i => i.name === value)) {
+                alert('Такой показатель уже есть');
+                return;
+            }
+            if (!indicators.custom) indicators.custom = [];
+            indicators.custom.push(value);
+            await saveIndicators();
+            input.value = '';
+            renderIndicators();
+            if (labs.length > 0 && confirm('Перепроверить все лаборатории?')) await reprocessAllLabs();
+        }
+        
+        async function removeCustomIndicator(indicator) {
+            if (!confirm(`Удалить "${indicator}"?`)) return;
+            indicators.custom = indicators.custom.filter(i => i !== indicator);
+            await saveIndicators();
+            renderIndicators();
+            if (selectedLab) {
+                const idx = labs.findIndex(l => l.accredNumber === selectedLab.accredNumber);
+                if (idx !== -1) selectLab(idx);
+            }
+        }
+        
+        async function resetIndicators() {
+            indicators.tr15 = [
+                { name: "свинец", active: true, keywords: ["свинец", "pb"] },
+                { name: "мышьяк", active: true, keywords: ["мышьяк", "as"] },
+                { name: "кадмий", active: true, keywords: ["кадмий", "cd"] },
+                { name: "ртуть", active: true, keywords: ["ртуть", "hg"] },
+                { name: "метилртуть", active: true, keywords: ["метилртут", "метилртуть"] },
+                { name: "фенилртуть", active: true, keywords: ["фенилртут", "фенилртуть"] },
+                { name: "этилртуть", active: true, keywords: ["этилртут", "этилртуть"] },
+                { name: "афлатоксин В1", active: true, keywords: ["афлатоксин в1", "афлатоксин b1"] },
+                { name: "дезоксиниваленол", active: true, keywords: ["дезоксиниваленол", "дон"] },
+                { name: "Т-2 токсин", active: true, keywords: ["т-2 токсин", "t-2 токсин"] },
+                { name: "зеараленон", active: true, keywords: ["зеараленон"] },
+                { name: "охратоксин А", active: true, keywords: ["охратоксин а", "охратоксин a"] },
+                { name: "бенз(а)пирен", active: true, keywords: ["бенз(а)пирен"] },
+                { name: "гексахлорциклогексан (ГХЦГ)", active: true, keywords: ["гхцг", "гексахлорциклогексан"] },
+                { name: "ДДТ и его метаболиты", active: true, keywords: ["ддт", "ддэ", "ддд"] },
+                { name: "гексахлорбензол", active: true, keywords: ["гексахлорбензол", "гхб"] },
+                { name: "цезий-137", active: true, keywords: ["цезий-137", "cs-137"] },
+                { name: "стронций-90", active: true, keywords: ["стронций-90", "sr-90"] },
+                { name: "зараженность вредителями", active: true, keywords: ["зараженность", "вредители"] },
+                { name: "нитраты", active: true, keywords: ["нитраты", "нитриты"] }
+            ];
+            indicators.custom = [];
+            await saveIndicators();
+            renderIndicators();
+            if (selectedLab) {
+                const idx = labs.findIndex(l => l.accredNumber === selectedLab.accredNumber);
+                if (idx !== -1) selectLab(idx);
+            }
+        }
+        
+        async function saveIndicators() {
+            try {
+                await fetch('/api/indicators', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(indicators)
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function uploadPDF(file) {
+            const accredNumber = document.getElementById('accredNumber').value.trim();
+            const fullName = document.getElementById('labFullName').value.trim();
+            const pdfType = document.getElementById('pdfType').value;
+            
+            if (!accredNumber) { alert('Введите номер аккредитации'); return false; }
+            
+            const formData = new FormData();
+            formData.append('pdf', file);
+            formData.append('accredNumber', accredNumber);
+            formData.append('labFullName', fullName || accredNumber);
+            formData.append('pdfType', pdfType);
+            
+            const statusDiv = document.getElementById('uploadStatus');
+            statusDiv.innerHTML = '<div class="loading">⏳ Загрузка и анализ...</div>';
+            
+            try {
+                const response = await fetch('/api/upload-pdf', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusDiv.innerHTML = `<div style="background:#dcfce7; padding:12px; border-radius:12px;">✅ Загружено! Показатели: ${data.fileInfo.foundCount}/${data.fileInfo.totalIndicators}, ГОСТы: ${data.fileInfo.foundStandardsCount}/${data.fileInfo.totalStandards}</div>`;
+                    document.getElementById('accredNumber').value = '';
+                    document.getElementById('labFullName').value = '';
+                    await loadLabs();
+                    setTimeout(() => statusDiv.innerHTML = '', 3000);
+                    return true;
+                }
+            } catch (err) {
+                statusDiv.innerHTML = `<div style="background:#fee2e2; padding:12px; border-radius:12px;">❌ Ошибка: ${err.message}</div>`;
+                return false;
+            }
+        }
+        
+        const uploadArea = document.querySelector('.file-upload-area');
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = '#2b7a4b'; });
+        uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = '#cbd5e1'; });
+        uploadArea.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#cbd5e1';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === 'application/pdf') await uploadPDF(file);
+            else alert('Перетащите PDF-файл');
+        });
+        
+        document.getElementById('pdfFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) await uploadPDF(file);
+            e.target.value = '';
+        });
+        
+        function selectLab(idx) {
+            selectedLabIndex = idx;
+            selectedLab = labs[idx];
+            
+            document.querySelectorAll('.lab-item').forEach((item, i) => {
+                if (i === idx) item.classList.add('selected');
+                else item.classList.remove('selected');
+            });
+            
+            const allLabIndicators = new Set();
+            const allLabStandards = new Set();
+            selectedLab.pdfs.forEach(pdf => {
+                pdf.foundIndicators?.forEach(i => allLabIndicators.add(i));
+                pdf.missingIndicators?.forEach(i => allLabIndicators.add(i));
+                pdf.foundStandards?.forEach(s => allLabStandards.add(s));
+                pdf.missingStandards?.forEach(s => allLabStandards.add(s));
+            });
+            
+            let html = `<div class="result-section">
+                <div class="stat-summary">
+                    <div class="stat-summary-item"><span class="stat-summary-label">🔑 Номер:</span><span class="stat-summary-value">${escapeHtml(selectedLab.accredNumber)}</span></div>
+                    <div class="stat-summary-item"><span class="stat-summary-label">🏢 Лаборатория:</span><span class="stat-summary-value">${escapeHtml(selectedLab.fullName || '—')}</span></div>
+                    <div class="stat-summary-item"><span class="stat-summary-label">📄 PDF-файлов:</span><span class="stat-summary-value">${selectedLab.pdfs.length}</span></div>
+                </div>
+            `;
+            
+            selectedLab.pdfs.forEach((pdf, pdfIdx) => {
+                const indicatorsPercent = pdf.totalIndicators ? (pdf.foundCount / pdf.totalIndicators * 100).toFixed(1) : 0;
+                const standardsPercent = pdf.totalStandards ? (pdf.foundStandardsCount / pdf.totalStandards * 100).toFixed(1) : 0;
+                
+                html += `<div style="margin: 16px 0; padding: 12px; background: white; border-radius: 12px; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <strong>📄 ${pdf.type === 'main' ? 'Основная область' : pdf.type === 'confirmed' ? 'Подтверждаемая' : 'Расширяемая'}</strong>
+                        <button class="small danger" onclick="deletePdf('${escapeHtml(selectedLab.accredNumber)}', ${pdf.id})">✖ Удалить</button>
+                    </div>
+                    <div><small>📁 ${escapeHtml(pdf.originalName)}</small></div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-number">${pdf.foundCount}/${pdf.totalIndicators}</div><div class="stat-label">Показатели</div></div>
+                        <div class="stat-card"><div class="stat-number">${pdf.foundStandardsCount || 0}/${pdf.totalStandards || 0}</div><div class="stat-label">ГОСТы и методики</div></div>
+                    </div>
+                    
+                    <div class="progress"><div class="progress-bar" style="width: ${indicatorsPercent}%"></div></div>
+                    <div class="progress"><div class="progress-bar standards" style="width: ${standardsPercent}%"></div></div>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchPdfTab(${pdfIdx}, 'indicators')">📊 Показатели (${pdf.foundCount}/${pdf.totalIndicators})</button>
+                        <button class="tab-btn" onclick="switchPdfTab(${pdfIdx}, 'standards')">📚 ГОСТы (${pdf.foundStandardsCount || 0}/${pdf.totalStandards || 0})</button>
+                    </div>
+                    
+                    <div id="pdf-tab-indicators-${pdfIdx}" class="tab-content active">
+                        <div class="indicator-list">
+                            ${pdf.foundIndicators?.map(i => `<span class="indicator-tag found">✅ ${escapeHtml(i)}</span>`).join('') || ''}
+                            ${pdf.missingIndicators?.map(i => `<span class="indicator-tag missing">❌ ${escapeHtml(i)}</span>`).join('') || ''}
+                        </div>
+                    </div>
+                    
+                    <div id="pdf-tab-standards-${pdfIdx}" class="tab-content">
+                        <div class="standards-list">
+                            ${pdf.foundStandards?.map(s => `<span class="standard-tag found">✅ ${escapeHtml(s)}</span>`).join('') || ''}
+                            ${pdf.missingStandards?.map(s => `<span class="standard-tag missing">❌ ${escapeHtml(s)}</span>`).join('') || ''}
+                        </div>
+                    </div>
+                    
+                    <button onclick="viewPdfDetails(${pdf.id})" class="small primary" style="margin-top: 12px;">🔍 Подробнее с контекстом</button>
+                </div>`;
+            });
+            
+            // Сводная таблица по лаборатории
+            if (selectedLab.pdfs.length > 0) {
+                const fullIndicatorsList = [];
+                indicators.tr15.forEach(i => { if (i.active !== false) fullIndicatorsList.push(i.name); });
+                indicators.custom.forEach(i => fullIndicatorsList.push(i));
+                fullIndicatorsList.sort();
+                
+                const fullStandardsList = [...allStandardsList].sort();
+                
+                html += `<div class="detail-category">
+                    <h4>📋 Сводная таблица по всем файлам</h4>
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchSummaryTab('indicators')">📊 Показатели (${fullIndicatorsList.length})</button>
+                        <button class="tab-btn" onclick="switchSummaryTab('standards')">📚 ГОСТы и методики (${fullStandardsList.length})</button>
+                    </div>
+                    
+                    <div id="summary-indicators" class="tab-content active">
+                        <div class="table-wrapper">
+                            <table class="comparison-table"><thead><tr><th>Показатель</th>${selectedLab.pdfs.map((pdf, i) => `<th>${pdf.type === 'main' ? 'Осн' : pdf.type === 'confirmed' ? 'Подтв' : 'Расш'}</th>`).join('')}</tr></thead><tbody>`;
+                for (const indicator of fullIndicatorsList) {
+                    html += `<tr><td style="font-size:12px;">${escapeHtml(indicator)} ${mandatoryGuide[indicator] || ''}</td>`;
+                    for (const pdf of selectedLab.pdfs) {
+                        const isFound = pdf.foundIndicators?.includes(indicator);
+                        html += `<td style="text-align:center;">${isFound ? '<span class="found-badge">✅</span>' : '<span class="missing-badge">❌</span>'}</td>`;
+                    }
+                    html += `</tr>`;
+                }
+                html += `</tbody></table></div></div>
+                    
+                    <div id="summary-standards" class="tab-content">
+                        <div class="table-wrapper">
+                            <table class="comparison-table"><thead><tr><th>ГОСТ / Методика</th>${selectedLab.pdfs.map((pdf, i) => `<th>${pdf.type === 'main' ? 'Осн' : pdf.type === 'confirmed' ? 'Подтв' : 'Расш'}</th>`).join('')}</tr></thead><tbody>`;
+                for (const standard of fullStandardsList) {
+                    html += `<tr><td style="font-family:monospace; font-size:11px;">${escapeHtml(standard)}</td>`;
+                    for (const pdf of selectedLab.pdfs) {
+                        const isFound = pdf.foundStandards?.includes(standard);
+                        html += `<td style="text-align:center;">${isFound ? '<span class="found-badge">✅</span>' : '<span class="missing-badge">❌</span>'}</td>`;
+                    }
+                    html += `</tr>`;
+                }
+                html += `</tbody></table></div></div>
+                </div>`;
+            }
+            
+            html += `</div>`;
+            document.getElementById('selectedLabInfo').innerHTML = html;
+            document.getElementById('checkResult').innerHTML = '';
+        }
+        
+        function switchPdfTab(pdfIdx, tabName) {
+            const indicatorsTab = document.getElementById(`pdf-tab-indicators-${pdfIdx}`);
+            const standardsTab = document.getElementById(`pdf-tab-standards-${pdfIdx}`);
+            
+            if (tabName === 'indicators') {
+                indicatorsTab.classList.add('active');
+                standardsTab.classList.remove('active');
+            } else {
+                indicatorsTab.classList.remove('active');
+                standardsTab.classList.add('active');
+            }
+        }
+        
+        function switchSummaryTab(tabName) {
+            const indicatorsDiv = document.getElementById('summary-indicators');
+            const standardsDiv = document.getElementById('summary-standards');
+            const btns = document.querySelectorAll('#selectedLabInfo .detail-category .tabs .tab-btn');
+            
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            if (tabName === 'indicators') {
+                indicatorsDiv.classList.add('active');
+                standardsDiv.classList.remove('active');
+                if (btns[0]) btns[0].classList.add('active');
+            } else {
+                indicatorsDiv.classList.remove('active');
+                standardsDiv.classList.add('active');
+                if (btns[1]) btns[1].classList.add('active');
+            }
+        }
+        
+        async function editLab(accredNumber, currentFullName) {
+            const newFullName = prompt('Введите полное название:', currentFullName);
+            if (newFullName && newFullName !== currentFullName) {
+                await fetch(`/api/labs/${encodeURIComponent(accredNumber)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName: newFullName })
+                });
+                await loadLabs();
+            }
+        }
+        
+        async function deleteLab(accredNumber) {
+            if (!confirm(`Удалить лабораторию ${accredNumber}?`)) return;
+            try {
+                await fetch(`/api/labs/${encodeURIComponent(accredNumber)}`, { method: 'DELETE' });
+                if (selectedLab?.accredNumber === accredNumber) {
+                    selectedLab = null;
+                    selectedLabIndex = -1;
+                    selectedForCompare.clear();
+                    document.getElementById('selectedLabInfo').innerHTML = 'Выберите лабораторию для просмотра';
+                }
+                await loadLabs();
+                updateSelectionBar();
+            } catch (err) { alert('Ошибка: ' + err.message); }
+        }
+        
+        async function deletePdf(accredNumber, pdfId) {
+            if (!confirm('Удалить PDF?')) return;
+            try {
+                await fetch(`/api/labs/${encodeURIComponent(accredNumber)}/pdf/${pdfId}`, { method: 'DELETE' });
+                await loadLabs();
+                const idx = labs.findIndex(l => l.accredNumber === accredNumber);
+                if (idx !== -1) selectLab(idx);
+            } catch (err) { alert('Ошибка: ' + err.message); }
+        }
+        
+        async function viewPdfDetails(pdfId) {
+            let pdf = null;
+            for (const lab of labs) {
+                pdf = lab.pdfs.find(p => p.id === pdfId);
+                if (pdf) break;
+            }
+            if (!pdf) return;
+            
+            let html = `<div class="result-section">
+                <strong>📄 ${pdf.type === 'main' ? 'Основная область' : pdf.type === 'confirmed' ? 'Подтверждаемая' : 'Расширяемая'}</strong>
+                <div style="font-size:12px; margin-top:8px; background:#f1f5f9; padding:8px; border-radius:12px;">
+                    🔑 Номер из PDF: <strong>${escapeHtml(pdf.extractedAccredNumber || 'не найден')}</strong><br>
+                    🏢 Название из PDF: <strong>${escapeHtml(pdf.extractedLabName || 'не найдено')}</strong><br>
+                    📄 Файл: ${escapeHtml(pdf.originalName)}
+                </div>
+                
+                <div class="stats-grid" style="margin-top: 12px;">
+                    <div class="stat-card"><div class="stat-number">${pdf.foundCount}/${pdf.totalIndicators}</div><div class="stat-label">Показатели</div></div>
+                    <div class="stat-card"><div class="stat-number">${pdf.foundStandardsCount || 0}/${pdf.totalStandards || 0}</div><div class="stat-label">ГОСТы и методики</div></div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="togglePdfDetailsTab('indicators')">📊 Найденные показатели (${pdf.foundDetails?.length || 0})</button>
+                    <button class="tab-btn" onclick="togglePdfDetailsTab('standards')">📚 Найденные ГОСТы (${pdf.standardsDetails?.length || 0})</button>
+                </div>
+                
+                <div id="pdf-details-indicators" class="tab-content active">
+                    ${pdf.foundDetails?.length > 0 ? pdf.foundDetails.map(detail => `
+                        <div class="found-item">
+                            <strong>${escapeHtml(detail.name)}</strong>
+                            <div class="context-text">📄 ${escapeHtml((detail.context || '').substring(0, 500))}${(detail.context?.length || 0) > 500 ? '...' : ''}</div>
+                        </div>
+                    `).join('') : '<div class="loading">Нет найденных показателей</div>'}
+                </div>
+                
+                <div id="pdf-details-standards" class="tab-content">
+                    ${pdf.standardsDetails?.length > 0 ? pdf.standardsDetails.map(detail => `
+                        <div class="found-item">
+                            <strong>${escapeHtml(detail.name)}</strong>
+                            <div class="context-text">📄 ${escapeHtml((detail.context || '').substring(0, 500))}${(detail.context?.length || 0) > 500 ? '...' : ''}</div>
+                        </div>
+                    `).join('') : '<div class="loading">Нет найденных ГОСТов и методик</div>'}
+                </div>
+                
+                ${pdf.missingIndicators?.length > 0 ? `
+                <div style="margin-top: 16px;">
+                    <strong>❌ Отсутствующие показатели (${pdf.missingIndicators.length}):</strong>
+                    <div class="indicator-list">${pdf.missingIndicators.map(i => `<span class="indicator-tag missing">❌ ${escapeHtml(i)}</span>`).join('')}</div>
+                </div>` : ''}
+                
+                ${pdf.missingStandards?.length > 0 ? `
+                <div style="margin-top: 16px;">
+                    <strong>❌ Отсутствующие ГОСТы и методики (${pdf.missingStandards.length}):</strong>
+                    <div class="standards-list">${pdf.missingStandards.map(s => `<span class="standard-tag missing">❌ ${escapeHtml(s)}</span>`).join('')}</div>
+                </div>` : ''}
+                
+                ${pdf.textPreview ? `
+                <details style="margin-top:12px;">
+                    <summary style="cursor:pointer; font-size:12px; color:#2b7a4b;">📄 Превью текста PDF</summary>
+                    <div class="preview-text">${escapeHtml(pdf.textPreview)}</div>
+                </details>` : ''}
+                
+                </div>`;
+            document.getElementById('checkResult').innerHTML = html;
+        }
+        
+        function togglePdfDetailsTab(tabName) {
+            const indicatorsDiv = document.getElementById('pdf-details-indicators');
+            const standardsDiv = document.getElementById('pdf-details-standards');
+            const btns = document.querySelectorAll('#checkResult .tabs .tab-btn');
+            
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            if (tabName === 'indicators') {
+                indicatorsDiv.classList.add('active');
+                standardsDiv.classList.remove('active');
+                if (btns[0]) btns[0].classList.add('active');
+            } else {
+                indicatorsDiv.classList.remove('active');
+                standardsDiv.classList.add('active');
+                if (btns[1]) btns[1].classList.add('active');
+            }
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+        
+        document.getElementById('addIndicatorBtn').addEventListener('click', addIndicator);
+        document.getElementById('resetIndicatorsBtn').addEventListener('click', resetIndicators);
+        document.getElementById('compareSelectedBtn').addEventListener('click', compareSelectedLabs);
+        document.getElementById('clearSelectionBtn').addEventListener('click', clearSelection);
+        document.getElementById('reprocessAllBtn').addEventListener('click', reprocessAllLabs);
+        
+        window.selectLab = selectLab;
+        window.deleteLab = deleteLab;
+        window.deletePdf = deletePdf;
+        window.viewPdfDetails = viewPdfDetails;
+        window.editLab = editLab;
+        window.reprocessLab = reprocessLab;
+        window.toggleIndicator = toggleIndicator;
+        window.removeCustomIndicator = removeCustomIndicator;
+        window.toggleLabSelection = toggleLabSelection;
+        window.clearSelection = clearSelection;
+        window.switchPdfTab = switchPdfTab;
+        window.switchSummaryTab = switchSummaryTab;
+        window.exportComparisonToCSV = exportComparisonToCSV;
+        window.togglePdfDetailsTab = togglePdfDetailsTab;
+        window.filterComparisonTable = filterComparisonTable;
+        
+        loadStandardsList().then(() => {
+            loadLabs();
+        });
+        loadIndicators();
+        renderMandatoryInfo();
+    </script>
+</body>
+</html>
